@@ -17,3 +17,5 @@ node --experimental-websocket src/results.mjs http://127.0.0.1:8931/  # fills ev
 Pages carry `noindex` because this is a prototype. Remove it in `build.mjs` when the pages move to yourdegree.com.
 
 The formula line and 3D object for each tool live in `src/voice.mjs`; tool data and page text in `src/tools.mjs`.
+
+Long-form text (unit explanations, uses, mistakes, worked examples) lives in `src/content.mjs`. The `g-*` artwork was generated with ChatGPT; `src/cut-art.mjs` cuts it out of `src/art/sheet.png`.

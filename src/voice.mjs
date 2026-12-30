@@ -1,6 +1,6 @@
 // Formula line and 3D object for each calculator, plus the featured cards and degree links.
-const art = { marks: 'f-favourite', money: 'deg-bcom', length: 'h-tools', area: 'h-tools', more: 'h-compare', maths: 'deg-ba' };
-const artOne = { 'cuet-score-calculator': 'f-verified', 'cuet-pg-college-predictor': 'h-university', 'cat-percentile-calculator': 'deg-mba', 'percentage-calculator-online': 'deg-bcom', 'online-university-roi-calculator': 'h-university', 'gallons-to-liters-calculator': 'deg-msc', 'cubic-foot-to-cubic-meter-calculator': 'deg-msc', 'hours-to-minutes-calculator': 'f-replies', 'age-calculator': 'f-protected', 'binary-to-hex-calculator': 'deg-bca', 'volume-of-cuboid-calculator': 'h-tools' };
+export const art = { marks: 'g-marks', money: 'g-piggy', length: 'g-tape', area: 'g-land', more: 'g-scale', maths: 'g-pie' };
+const artOne = { 'cuet-score-calculator': 'g-sheet', 'cuet-pg-college-predictor': 'h-university', 'cat-percentile-calculator': 'g-podium', 'percentage-calculator-online': 'g-podium', 'online-university-roi-calculator': 'h-university', 'gallons-to-liters-calculator': 'g-jug', 'cubic-foot-to-cubic-meter-calculator': 'g-box', 'hours-to-minutes-calculator': 'g-clock', 'age-calculator': 'g-cake', 'binary-to-hex-calculator': 'deg-bca', 'volume-of-cuboid-calculator': 'g-box' };
 const talk = {
   'cgpa-to-percentage-calculator': { formula: 'Percentage = CGPA × 9.5' },
   'sgpa-to-percentage-calculator': { formula: 'Percentage = SGPA × 10 − 7.5' },

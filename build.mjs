@@ -1,5 +1,5 @@
 // node build.mjs  ->  writes index.html, tool/<slug>/index.html
-import fs from 'fs'; import { createRequire } from 'module'; import { tools, cats } from './src/tools.mjs'; import { voice, popular, degrees } from './src/voice.mjs';
+import fs from 'fs'; import { createRequire } from 'module'; import { tools, cats } from './src/tools.mjs'; import { units, conv as convText, forms } from './src/content.mjs'; import { voice, art, popular, degrees } from './src/voice.mjs';
 const calc = createRequire(import.meta.url)('./assets/calc.js'); const { fmt, out, clean, special, compute } = calc;
 const read = f => fs.readFileSync('src/site/' + f, 'utf8'); const header = read('header.html'), footer = read('footer.html');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); const strip = s => s.replace(/<[^>]+>/g, '');
@@ -51,10 +51,10 @@ ${tool ? `<script>window.TOOL=${JSON.stringify(tool).replace(/</g, '\\u003c')}</
 }
 
 const short = t => t.name.replace(/ Calculator$| Converter$/, '');
-const img3 = (n, root, c = '') => `<img class="${c}" src="${root}assets/img/3d/${n}.png" alt="" width="128" height="128" loading="lazy">`;
+const img3 = (n, root, c = '') => `<img class="${c}" src="${root}assets/img/3d/${n}.${n.startsWith('g-') ? 'webp' : 'png'}" alt="" width="128" height="128" loading="lazy">`;
 const degreeBand = root => `<section class="yd-sec yd-pick b-deg" style="--yd-pick-card-bg:#fff;--yd-pick-card-border:#d9dade"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">Numbers done. Now pick a degree.</h2><p class="b-sub">UGC-entitled online programs you can compare side by side.</p><ul class="yd-pick__grid">${degrees.map(([n, u, i]) => `<li><a class="yd-pick__card" href="${url}${u}/">${img3(i, root, 'yd-pick__icon')}<span class="yd-pick__text"><span class="yd-pick__title">${n}</span><span class="yd-pick__meta">See universities</span></span>${ico('arrow', 'yd-pick__arrow')}</a></li>`).join('')}</ul></div></section>`;
 
-const faqBlock = faq => `<section class="a-sec"><h2>Questions people ask</h2><div class="yd-faqs__list a-faq">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></section>`;
+const faqBlock = faq => `<section class="a-sec" id="questions-people-ask"><h2>Questions people ask</h2><div class="yd-faqs__list a-faq">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></section>`;
 
 const sidebar = (t, root) => { const order = [t.cat, ...cats.map(c => c[0]).filter(c => c !== t.cat)];
   return `<aside class="a-side"><div class="s-help">${img3('f-replies', root)}<h2>Stuck on which degree to pick?</h2><p>Talk it through with a counsellor. It’s free.</p><a class="yd-cta" href="${url}contact/">Talk to a counsellor</a></div><nav class="s-tools" aria-label="All calculators"><h2>All calculators</h2><div class="s-scroll">${order.map(c => `<h3>${cats.find(x => x[0] === c)[1]}</h3><ul>${tools.filter(x => x.cat === c).map(x => `<li><a href="${root}tool/${x.slug}/"${x === t ? ' aria-current="page"' : ''}>${short(x)}</a></li>`).join('')}</ul>`).join('')}</div></nav></aside>`; };
@@ -78,6 +78,33 @@ function convCard(t) {
 <p class="v-work" aria-live="polite" id="work"></p>
 <div class="c-chips" role="group" aria-label="Try a common value"><span>Common values</span>${chips.map(x => `<button type="button" data-chip="${x}">${fx ? '₹' : ''}${t.sp ? x : fmt(x)}${!t.sp && t.A && t.A[2] !== t.A[1] && t.A[2] !== '₹' ? ' ' + t.A[2] : ''}</button>`).join('')}</div>${t.also ? `<ul class="c-also" id="also"></ul>` : ''}`;
 }
+// long-form content
+const slugify = x => strip(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const example = b => `<div class="a-ex"><h3>${b.ex}</h3>${b.lines.map(l => `<p>${l}</p>`).join('')}<p class="a-ans">${b.ans}</p></div>`;
+function emiTable(kind) {
+  const P = 500000, run = (r, n) => compute['education-loan-emi-calculator']({ p: P, r, n, m: 0 });
+  return kind === 'rate' ? table(['Interest rate', 'Monthly EMI', 'Total interest'], [9, 10, 11, 12, 13].map(r => { const x = run(r, 60); return [r + '%', x.big, x.rows[1][1]]; }))
+    : table(['Period', 'Monthly EMI', 'Total interest'], [3, 5, 7, 10].map(y => { const x = run(10.5, y * 12); return [y + ' years', x.big, x.rows[1][1]]; }));
+}
+const block = b => typeof b === 'string' ? `<p class="a-p">${b}</p>` : Array.isArray(b) ? `<ul class="a-list">${b.map(([h, x]) => `<li><b>${h}</b> ${x}</li>`).join('')}</ul>` : b.ex ? example(b) : b.emi ? emiTable(b.emi) : table(b.head, b.rows);
+function blocks(list) { let h = '', run = []; const flush = () => { if (run.length) h += `<div class="a-exs${run.length > 1 ? ' a-exs--2' : ''}">${run.join('')}</div>`; run = []; };
+  for (const b of list) { if (b.ex) run.push(example(b)); else { flush(); h += block(b); } } flush(); return h; }
+const art1 = w => /^[aeiou]|^hour/i.test(w) ? 'an' : 'a';
+function convSections(t) {
+  const c = convText[t.slug], key = w => / gallon$/.test(w) ? 'gallon' : w, [a, b] = [key(t.A[0]), key(t.B[0])], out_ = [];
+  out_.push([`${cap(t.A[1].replace(/^US /, ''))} and ${t.B[1]} explained`, { pair: [a, b].map(u => [`What is ${art1(u)} ${u === 'hex' ? 'hex number' : u === 'binary' ? 'binary number' : u}?`, units[u]]) }]);
+  if (c.more) out_.push(...c.more);
+  if (!t.sp) {
+    const k = clean(t.mul / t.div), up = k >= 1, n = up ? out(k) : out(t.div / t.mul), v = t.vals.filter(x => x > 1), x = v[Math.min(v.length - 1, 3)] ?? 5, y = t.B[0] === 'rupee' ? 25e6 : [2, 5, 8, 12, 25, 40, 75, 150][t.slug.length % 8];
+    const A = z => `${fmt(z)} ${unit(z, t.A)}`, B = z => `${fmt(z)} ${unit(z, t.B)}`, exact = up ? out(k) : out(t.div / t.mul), ap = +n.replace(/,/g, '') !== (up ? k : clean(t.div / t.mul)) ? ' (rounded)' : '';
+    out_.push(['Worked examples', { ex: `${A(x)} to ${t.B[1]}`, lines: [`1 ${up ? t.A[0] : t.B[0]} = ${exact} ${up ? t.B[1] : t.A[1]}${ap}`, `${fmt(x)} ${up ? '×' : '÷'} ${exact}`], ans: `${A(x)} = ${conv(t, x)} ${unit(0, t.B)}` }, { ex: `${B(y)} to ${t.A[1]}`, lines: [`Work backwards, so ${up ? 'divide' : 'multiply'}`, `${fmt(y)} ${up ? '÷' : '×'} ${exact}`], ans: `${B(y)} = ${conv(t, y, true)} ${unit(0, t.A)}` }]);
+  }
+  return { before: out_, after: [['Where you’ll use this', c.uses], ['Mistakes to avoid', c.slips]] };
+}
+const sec = (h, inner) => `<section class="a-sec" id="${slugify(h)}"><h2>${h}</h2>${inner}</section>`;
+const pair = p => `<div class="a-pair">${p.map(([h, ps]) => `<div><h3>${h}</h3>${ps.map(x => `<p>${x}</p>`).join('')}</div>`).join('')}</div>`;
+const writeUp = ([h, ...b]) => sec(h, b[0].pair ? pair(b[0].pair) : blocks(b));
+
 const heroTop = (crumb, h1, lead) => `<nav class="c-crumb" aria-label="Breadcrumb">${crumb}</nav><h1 class="h-title">${h1}</h1><p class="h-lead">${lead}</p>`;
 
 function toolPage(t0) {
@@ -98,20 +125,24 @@ function toolPage(t0) {
   const h1 = w.length > 2 && last === w.slice(-1)[0] ? `${w.slice(0, -1).join(' ')} <em>${last}</em>` : `${w.join(' ')} <em>${last}</em>`;
   let formula = t.formula; if (isConv && !t.sp) { const k = clean(t.mul / t.div); formula = `${cap(t.B[1])} = ${t.A[1]} ${k >= 1 ? '×' : '÷'} ${k >= 1 ? out(k) : out(t.div / t.mul)}`; }
   if (t.kind === 'fx') formula = 'US dollars = rupees ÷ today’s rate';
+  const long = isConv ? convSections(t) : { before: forms[t.slug].slice(0, 1), after: forms[t.slug].slice(1) }, tblH = t.example ? t.example[0] : live ? 'Conversion table' : 'Quick reference';
+  const how = ['How it works', `${formula ? `<div class="a-formula"><span>Formula</span><p>${formula}</p>${t.formula2 ? `<p>${t.formula2}</p>` : ''}</div>` : ''}<ol class="a-steps">${[0, 2, 4].map((i, n) => `<li><span>${n + 1}</span><div><h3>${st[i]}</h3><p>${st[i + 1]}</p></div></li>`).join('')}</ol>${t.note ? `<p class="c-note">${t.note}</p>` : ''}`];
+  const heads = [how[0], ...long.before.map(x => x[0]), ...(tbl ? [tblH] : []), ...long.after.map(x => x[0]), 'Questions people ask'];
+  const toc = `<nav class="a-toc" aria-label="On this page"><b>On this page</b><ul>${heads.map(h => `<li><a href="#${slugify(h)}">${h}</a></li>`).join('')}</ul></nav>`;
+  const article = sec(...how) + long.before.map(writeUp).join('') + (tbl ? sec(tblH, tbl) : '') + long.after.map(writeUp).join('');
   const body = `
 <section class="h-hero"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><a href="${root}">Calculators</a><span>/</span><span aria-current="page">${title}</span>`, h1, t.lead)}
 <div class="h-card${live ? ' h-card--conv' : ' h-card--split'}">${img3(t.art, root, 'h-art').replace(' loading="lazy"', '')}
 ${live ? convCard(t) : `<form id="form" class="e-form" autocomplete="off" novalidate><div id="fields" class="e-in"></div><div id="out" class="e-out" aria-live="polite"></div></form>`}
 <noscript><p class="c-note">Turn on JavaScript to use this calculator.</p></noscript></div></div></section>
 <div class="yd-wrap a-grid"><article class="a-main">
-<section class="a-sec"><h2>How it works</h2>${formula ? `<div class="a-formula"><span>Formula</span><p>${formula}</p>${t.formula2 ? `<p>${t.formula2}</p>` : ''}</div>` : ''}<ol class="a-steps">${[0, 2, 4].map((i, n) => `<li><span>${n + 1}</span><div><h3>${st[i]}</h3><p>${st[i + 1]}</p></div></li>`).join('')}</ol>${t.note ? `<p class="c-note">${t.note}</p>` : ''}</section>
-${tbl ? `<section class="a-sec"><h2>${t.example ? t.example[0] : live ? 'Quick conversion table' : 'Quick reference'}</h2>${tbl}</section>` : ''}
+${toc}${article}
 ${faqBlock(faq)}</article>${sidebar(t0, root)}</div>
 ${degreeBand(root)}`;
   return page({ root, title: `${name} | YourDegree`, desc: strip(t.lead) + ' Free, with the formula and worked examples.', body, tool: cfg, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) } });
 }
 
-const by = k => tools.find(t => t.slug === k), catArt = { marks: 'f-favourite', money: 'deg-bcom', length: 'h-tools', area: 'h-compare', more: 'f-protected', maths: 'deg-ba' };
+const by = k => tools.find(t => t.slug === k), catArt = art;
 const hub = `
 <section class="h-hero h-hero--hub"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><span aria-current="page">Calculators</span>`, 'Do the maths. <em>Then decide.</em>', `${tools.length} free calculators for marks, fees and everyday conversions. No sign-up.`)}
 <div class="b-search"><label for="q"><b>Find a calculator</b><input id="q" type="search" autocomplete="off" placeholder="Try CGPA, EMI or cm to feet"></label><span aria-hidden="true">${ico('search')}</span></div></div></section>
