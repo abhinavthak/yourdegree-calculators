@@ -1,33 +1,23 @@
-// How each calculator talks. `say` lines hold {field} slots; [text, field, value] lines show only when that field has that value.
-// `hand` is the handwritten note on the card, `formula` the line in the dark box, `art` the 3D object.
-const conv = {
-  'million-to-lakhs-calculator': 'just add one zero', 'million-to-crore-calculator': 'ten million make a crore', 'million-to-rupees-calculator': 'one million is ten lakh', 'billion-to-rupees-calculator': 'one billion is 100 crore!',
-  'meter-feet-calculator': 'a door is about 2 m tall', 'centimeter-to-feet-calculator': 'great for checking height', 'feet-to-centimeters-calculator': '6 feet is 183 cm', 'inch-to-centimeter-calculator': 'a pen is about 6 inches', 'inches-to-feet-calculator': 'twelve inches make a foot', 'meter-to-inch-calculator': 'just over 39 in every meter',
-  'meter-to-kilometer-calculator': 'move the dot 3 places left', 'meters-to-centimeters-calculator': 'move the dot 2 places right', 'centimeter-to-meter-calculator': 'move the dot 2 places left', 'meter-to-millimeter-calculator': 'add three zeros', 'millimeters-to-centimeters-calculator': 'ten little lines on your ruler', 'centimeters-to-millimeters-calculator': 'just multiply by ten',
-  'millimeter-to-inches-calculator': '25.4 mm in every inch', 'decameters-to-meters-calculator': 'deca means ten', 'kilometer-to-miles-calculator': 'a marathon is 26.2 miles',
-  'square-meter-to-square-feet-calculator': 'handy when flat hunting', 'square-foot-to-square-meter-calculator': 'roughly divide by eleven', 'acres-to-square-feet-calculator': '43,560 in every acre!', 'acres-to-square-meters-calculator': 'about 4,000 per acre', 'hectare-to-acre-calculator': 'about two and a half',
-  'lbs-to-kg-calculator': 'halve it, minus a tenth', 'gallons-to-liters-calculator': 'UK gallons are bigger', 'cubic-foot-to-cubic-meter-calculator': '35 of them make 1 m³', 'hours-to-minutes-calculator': '1.5 hours is 90, not 150',
-  'decimal-to-fraction-calculator': 'always in simplest form', 'binary-to-hex-calculator': 'four digits at a time', 'indian-rupee-to-usd-calculator': 'uses the daily rate'
-};
+// Formula line and 3D object for each calculator, plus the featured cards and degree links.
 const art = { marks: 'f-favourite', money: 'deg-bcom', length: 'h-tools', area: 'h-tools', more: 'h-compare', maths: 'deg-ba' };
 const artOne = { 'cuet-score-calculator': 'f-verified', 'cuet-pg-college-predictor': 'h-university', 'cat-percentile-calculator': 'deg-mba', 'percentage-calculator-online': 'deg-bcom', 'online-university-roi-calculator': 'h-university', 'gallons-to-liters-calculator': 'deg-msc', 'cubic-foot-to-cubic-meter-calculator': 'deg-msc', 'hours-to-minutes-calculator': 'f-replies', 'age-calculator': 'f-protected', 'binary-to-hex-calculator': 'deg-bca', 'volume-of-cuboid-calculator': 'h-tools' };
 const talk = {
-  'cgpa-to-percentage-calculator': { say: ['I want to turn my {dir}', ['I scored {score} CGPA', 'dir', 'c'], ['I scored {score} percent', 'dir', 'p'], 'and my university uses {rule}'], hand: 'it’s on the back of your marksheet', cta: 'Convert my score', formula: 'Percentage = CGPA × 9.5' },
-  'sgpa-to-percentage-calculator': { say: ['{sems}', 'and my university uses {rule}'], hand: 'add every semester you’ve finished', cta: 'Convert my SGPA', formula: 'Percentage = SGPA × 10 − 7.5' },
-  'gpa-to-percentage-calculator': { say: ['I study on a {scale} point scale', 'and I got a {score} GPA'], hand: 'most US colleges use 4', cta: 'Convert my GPA', formula: 'Percentage = GPA ÷ scale × 100' },
-  'percentage-calculator-online': { say: ['I want to find {mode}', ['What is {a} percent of {b} ?', 'mode', 'of'], ['I got {a} out of {b}', 'mode', 'is'], ['It was {b} and now it’s {a}', 'mode', 'ch']], hand: 'no need for a phone calculator', cta: 'Work it out', formula: 'Percentage = part ÷ total × 100' },
-  'cuet-score-calculator': { say: ['I took {exam}', 'I got {right} answers right', 'and {wrong} wrong'], hand: 'count these from the NTA answer key', cta: 'Show my score', formula: 'UG score = right × 5 − wrong', formula2: 'PG score = right × 4 − wrong' },
-  'cuet-pg-college-predictor': { say: ['I scored {score} in CUET PG', 'and I’m hoping for', '{cuts}'], hand: 'use last year’s final-round cut-off', cta: 'See where I stand', formula: 'Margin = your score − last cut-off' },
-  'cat-percentile-calculator': { say: ['I have {mode}', ['My rank is {rank}', 'mode', 'rank'], ['out of {n} test takers', 'mode', 'rank'], ['The scores are {list}', 'mode', 'list'], ['and I got {score}', 'mode', 'list']], hand: 'count who sat it, not who registered', cta: 'Find my percentile', formula: 'Percentile = (test takers − rank) ÷ test takers × 100' },
+  'cgpa-to-percentage-calculator': { formula: 'Percentage = CGPA × 9.5' },
+  'sgpa-to-percentage-calculator': { formula: 'Percentage = SGPA × 10 − 7.5' },
+  'gpa-to-percentage-calculator': { formula: 'Percentage = GPA ÷ scale × 100' },
+  'percentage-calculator-online': { formula: 'Percentage = part ÷ total × 100' },
+  'cuet-score-calculator': { formula: 'UG score = right × 5 − wrong', formula2: 'PG score = right × 4 − wrong' },
+  'cuet-pg-college-predictor': { formula: 'Margin = your score − last cut-off' },
+  'cat-percentile-calculator': { formula: 'Percentile = (test takers − rank) ÷ test takers × 100' },
   'education-loan-emi-calculator': { split: 1, formula: 'EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)' },
-  'online-university-roi-calculator': { say: ['I’m planning for {uni}', 'to study {prog}', 'The full fee is {fee}', 'I earn {now} a year today', 'and hope to earn {after} a year after it', 'Count my first {years}'], hand: 'not working yet? put 0 for today', cta: 'Is it worth it?', formula: 'ROI = (extra salary × years − fee) ÷ fee × 100' },
-  'how-to-calculate-roi-calculator': { say: ['I put in {cost}', 'and got back {ret}', 'after {years} years'], hand: 'include fees and charges too', cta: 'Show my return', formula: 'ROI = (returned − invested) ÷ invested × 100' },
-  'age-calculator': { say: ['I was born on {dob}', 'How old am I on {on} ?'], hand: 'use the cut-off date for exam forms', cta: 'Tell me my age', formula: 'Age = chosen date − date of birth' },
-  'bmi-calculator': { say: ['I’m {h} tall', 'and I weigh {w}', 'Compare me with {std}'], hand: 'bare feet, please!', cta: 'Check my BMI', formula: 'BMI = weight in kg ÷ (height in m)²' },
-  'calculators-for-fractions': { say: ['{f1} {op} {f2}'], hand: 'we’ll simplify it for you', cta: 'Solve it', formula: 'a/b + c/d = (ad + bc) ÷ bd' },
-  'volume-of-cuboid-calculator': { say: ['My box is {l} long', '{w} wide', 'and {h} high, in {unit}'], hand: 'same unit for all three sides', cta: 'Find the volume', formula: 'Volume = length × width × height' }
+  'online-university-roi-calculator': { formula: 'ROI = (extra salary × years − fee) ÷ fee × 100' },
+  'how-to-calculate-roi-calculator': { formula: 'ROI = (returned − invested) ÷ invested × 100' },
+  'age-calculator': { formula: 'Age = chosen date − date of birth' },
+  'bmi-calculator': { formula: 'BMI = weight in kg ÷ (height in m)²' },
+  'calculators-for-fractions': { formula: 'a/b + c/d = (ad + bc) ÷ bd' },
+  'volume-of-cuboid-calculator': { formula: 'Volume = length × width × height' }
 };
-export const voice = t => ({ art: artOne[t.slug] || art[t.cat], ...(conv[t.slug] ? { hand: conv[t.slug] } : {}), ...(talk[t.slug] || {}) });
+export const voice = t => ({ art: artOne[t.slug] || art[t.cat], ...(talk[t.slug] || {}) });
 // a second object for the four big cards on the list page
 export const popular = [['cgpa-to-percentage-calculator', 'Forms want a percentage. You have a CGPA.', '#fdf1ea'], ['education-loan-emi-calculator', 'Know the monthly cost before you borrow.', '#eaf1fb'], ['online-university-roi-calculator', 'Check if a degree earns back its fee.', '#edf5ea'], ['cuet-score-calculator', 'Add up your marks from the answer key.', '#f4eefa']];
 export const degrees = [['Online MBA', 'online-mba', 'deg-mba'], ['Online MCA', 'online-mca', 'deg-mca'], ['Online M.Com', 'online-mcom', 'deg-mcom'], ['Online M.Sc', 'online-msc', 'deg-msc'], ['Online BBA', 'online-bba', 'deg-bba'], ['Online BCA', 'online-bca', 'deg-bca'], ['Online B.Com', 'online-bcom', 'deg-bcom'], ['Online BA', 'online-ba', 'deg-ba']];

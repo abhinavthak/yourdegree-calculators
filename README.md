@@ -11,9 +11,9 @@ npm run build
 npm test
 node src/serve.mjs 8931                                             # preview
 node --experimental-websocket src/sweep.mjs http://127.0.0.1:8931/  # checks every page at 3 widths
-node --experimental-websocket src/results.mjs http://127.0.0.1:8931/  # fills every sentence form and checks its result
+node --experimental-websocket src/results.mjs http://127.0.0.1:8931/  # fills every form and checks its result
 ```
 
 Pages carry `noindex` because this is a prototype. Remove it in `build.mjs` when the pages move to yourdegree.com.
 
-Card wording (the sentences, handwritten notes, formula line, 3D object) lives in `src/voice.mjs`; tool data and page text in `src/tools.mjs`.
+The formula line and 3D object for each tool live in `src/voice.mjs`; tool data and page text in `src/tools.mjs`.
