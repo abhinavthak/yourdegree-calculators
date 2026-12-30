@@ -1,5 +1,5 @@
 // node build.mjs  ->  writes index.html, tool/<slug>/index.html
-import fs from 'fs'; import { createRequire } from 'module'; import { tools, cats } from './src/tools.mjs';
+import fs from 'fs'; import { createRequire } from 'module'; import { tools, cats } from './src/tools.mjs'; import { voice, popular, degrees } from './src/voice.mjs';
 const calc = createRequire(import.meta.url)('./assets/calc.js'); const { fmt, out, clean, special, compute } = calc;
 const read = f => fs.readFileSync('src/site/' + f, 'utf8'); const header = read('header.html'), footer = read('footer.html');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); const strip = s => s.replace(/<[^>]+>/g, '');
@@ -50,11 +50,17 @@ ${tool ? `<script>window.TOOL=${JSON.stringify(tool).replace(/</g, '\\u003c')}</
 </body></html>`;
 }
 
-const card = (t, root) => `<li data-s="${esc((t.name + ' ' + t.short + ' ' + (t.A ? t.A.concat(t.B).join(' ') : t.kind === 'fx' ? 'indian rupees us dollars currency exchange' : '')).toLowerCase())}"><a class="yd-pick__card c-card" href="${root}tool/${t.slug}/"><span class="c-ico">${ico(t.icon)}</span><span class="yd-pick__text"><span class="yd-pick__title">${t.name.replace(/ Calculator$| Converter$/, '')}</span><span class="yd-pick__meta">${t.short}</span></span>${ico('arrow', 'yd-pick__arrow')}</a></li>`;
+const short = t => t.name.replace(/ Calculator$| Converter$/, '');
+const img3 = (n, root, c = '') => `<img class="${c}" src="${root}assets/img/3d/${n}.png" alt="" width="128" height="128" loading="lazy">`;
+const squiggle = `<svg class="h-arrow" viewBox="0 0 60 44" aria-hidden="true"><path d="M56 38C36 40 16 32 9 9"/><path d="M3 17 9 7l8 8"/></svg>`;
+const hand = t => t.hand ? `<p class="h-note">${squiggle}<span>${t.hand}</span></p>` : '';
 
-const helpBand = `<section class="yd-sec c-help"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">Not sure which degree fits?</h2><p class="c-sub">Tell Disha, our AI counsellor, what you enjoy and what you’re juggling. You’ll get honest suggestions, with no push toward any one university.</p><div class="c-help__cta"><a class="yd-cta" href="${url}disha-ai/">Chat with Disha ${ico('arrow')}</a><a class="yd-cta yd-cta--outline" href="${url}contact/">Talk to a counsellor</a></div></div></section>`;
+const degreeBand = root => `<section class="yd-sec yd-pick b-deg" style="--yd-pick-card-bg:#fff;--yd-pick-card-border:#d9dade"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">Numbers done. Now pick a degree.</h2><p class="b-sub">UGC-entitled online programs you can compare side by side.</p><ul class="yd-pick__grid">${degrees.map(([n, u, i]) => `<li><a class="yd-pick__card" href="${url}${u}/">${img3(i, root, 'yd-pick__icon')}<span class="yd-pick__text"><span class="yd-pick__title">${n}</span><span class="yd-pick__meta">See universities</span></span>${ico('arrow', 'yd-pick__arrow')}</a></li>`).join('')}</ul></div></section>`;
 
-const faqBlock = (faq) => `<section class="yd-sec yd-band yd-faqs" style="--yd-faqs-bg:#FAFAFA"><div class="yd-wrap yd-faqs__grid"><div class="yd-faqs__head"><h2 class="yd-hd">Your questions, answered</h2><p class="yd-faqs__help">Can’t find what you’re looking for?<br> <a href="${url}contact/">Contact us</a>.</p></div><div class="yd-faqs__list">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></div></section>`;
+const faqBlock = faq => `<section class="a-sec"><h2>Questions people ask</h2><div class="yd-faqs__list a-faq">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></section>`;
+
+const sidebar = (t, root) => { const order = [t.cat, ...cats.map(c => c[0]).filter(c => c !== t.cat)];
+  return `<aside class="a-side"><div class="s-help">${img3('f-replies', root)}<h2>Stuck on which degree to pick?</h2><p>Talk it through with a counsellor. It’s free.</p><a class="yd-cta" href="${url}contact/">Talk to a counsellor</a></div><nav class="s-tools" aria-label="All calculators"><h2>All calculators</h2><div class="s-scroll">${order.map(c => `<h3>${cats.find(x => x[0] === c)[1]}</h3><ul>${tools.filter(x => x.cat === c).map(x => `<li><a href="${root}tool/${x.slug}/"${x === t ? ' aria-current="page"' : ''}>${short(x)}</a></li>`).join('')}</ul>`).join('')}</div></nav></aside>`; };
 
 const table = (heads, rows) => `<div class="c-tablew"><table class="c-table"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
@@ -65,14 +71,20 @@ function steps(t) {
     `${cap(b)} to ${a}`, `Do the opposite: ${up ? 'divide' : 'multiply'} by ${n}. For 10 ${b}, that is ${conv(t, 10, true)} ${unit(0, t.A)}.`, 'Quick check', t.tip];
 }
 
-const seg = (id, label, u, val, ro) => `<label class="c-seg" for="${id}"><b>${label}</b><span class="c-seg__in"><input id="${id}" type="text" inputmode="${ro}" autocomplete="off" spellcheck="false" value="${val}">${u ? `<i>${u}</i>` : ''}</span></label>`;
-function pill(t) {
-  if (t.kind === 'fx') return `<div class="c-pill" data-conv>${seg('a', 'Indian rupees', 'INR', '1,000', 'decimal')}${seg('b', 'US dollars', 'USD', '', 'decimal')}<button type="button" class="c-swap" aria-label="Swap the two currencies">${ico('swap')}</button></div>`;
-  const d = t.sp ? t.def : fmt(Number(t.def || 1)), mode = t.sp ? 'text' : 'decimal';
-  return `${t.variants ? `<div class="c-tabs" role="group" aria-label="Gallon type">${t.variants.map((x, i) => `<button type="button" data-variant="${i}" aria-pressed="${!i}">${x[0]}</button>`).join('')}</div>` : ''}<div class="c-pill" data-conv>${seg('a', cap(t.A[1]), t.A[2] === t.A[1] ? '' : t.A[2], d, mode)}${seg('b', cap(t.B[1]), t.B[2] === t.B[1] ? '' : t.B[2], conv(t, t.def || 1), mode)}<button type="button" class="c-swap" aria-label="Swap the two units">${ico('swap')}</button></div>`;
+const box = (id, label, u, val, mode) => `<label class="v-box" for="${id}"><b>${label}</b><span><input id="${id}" type="text" inputmode="${mode}" autocomplete="off" spellcheck="false" value="${val}">${u ? `<i>${u}</i>` : ''}</span></label>`;
+function convCard(t) {
+  const fx = t.kind === 'fx', d = fx ? '1,000' : t.sp ? t.def : fmt(Number(t.def || 1)), mode = t.sp ? 'text' : 'decimal';
+  const [A, B] = fx ? [['', 'Indian rupees', '₹'], ['', 'US dollars', '$']] : [t.A, t.B];
+  const chips = fx ? [100, 1000, 10000, 50000, 100000] : t.vals.slice(1, 7);
+  return `${t.variants ? `<div class="c-tabs v-tabs" role="group" aria-label="Gallon type">${t.variants.map((x, i) => `<button type="button" data-variant="${i}" aria-pressed="${!i}">${x[0]}</button>`).join('')}</div>` : ''}
+<div class="v-row" data-conv>${box('a', cap(A[1]), A[2] === A[1] ? '' : A[2], d, mode)}<button type="button" class="v-swap" aria-label="Swap sides">${ico('swap')}</button>${box('b', cap(B[1]), B[2] === B[1] ? '' : B[2], fx ? '' : conv(t, t.def || 1), mode)}</div>
+<p class="v-work" aria-live="polite" id="work"></p>${hand(t)}
+<div class="c-chips" role="group" aria-label="Try a common value"><span>Try</span>${chips.map(x => `<button type="button" data-chip="${x}">${fx ? '₹' : ''}${t.sp ? x : fmt(x)}${!t.sp && t.A && t.A[2] !== t.A[1] && t.A[2] !== '₹' ? ' ' + t.A[2] : ''}</button>`).join('')}</div>${t.also ? `<ul class="c-also" id="also"></ul>` : ''}`;
 }
+const heroTop = (crumb, h1, lead) => `<nav class="c-crumb" aria-label="Breadcrumb">${crumb}</nav><h1 class="h-title">${h1}</h1><p class="h-lead">${lead}</p>`;
 
-function toolPage(t) {
+function toolPage(t0) {
+  const t = { ...t0, ...voice(t0) }; if (t.say) t.fields = t.fields.map(f => ['seg', 'select', 'date'].includes(f.type) || !f.def ? f : { ...f, def: Array.isArray(f.def) ? f.def.map(x => Array.isArray(x) ? x.map(() => '') : '') : '' });
   const root = '../../', isConv = t.kind === 'conv', st = steps(t); let faq = t.faq, tbl = '';
   if (isConv && !t.sp) {
     const [a, b] = [t.A, t.B];
@@ -83,34 +95,33 @@ function toolPage(t) {
   else if (t.table) tbl = `<div class="c-one">${table(t.table.head, t.table.rows)}</div>`;
   else if (t.example) { const [, slug, xs, mk, hd] = t.example; tbl = `<div class="c-one">${table(hd, xs.map(x => { const r = compute[slug](mk(x)); return [x + ' months', r.big, r.rows[1][1]]; }))}</div>`; }
   else if (t.kind === 'fx') tbl = `<div class="c-two" data-fxtable></div>`;
-  const rel = [...tools.filter(x => x.cat === t.cat && x !== t), ...tools.filter(x => x.pop && x.cat !== t.cat)], idx = tools.filter(x => x.cat === t.cat).indexOf(t);
-  const same = rel.filter(x => x.cat === t.cat), rot = same.slice(idx).concat(same.slice(0, idx)), related = rot.concat(rel.filter(x => x.cat !== t.cat)).slice(0, 8);
   const name = t.title || t.name;
-  const { faq: _f, how: _h, table: _t, example: _e, vals: _v, ...cfg } = t;
-  const chips = isConv || t.kind === 'fx' ? `<div class="c-chips" role="group" aria-label="Try a common value">${(t.kind === 'fx' ? [100, 1000, 10000, 50000, 100000] : t.vals.slice(1, 7)).map(x => `<button type="button" data-chip="${x}">${t.sp ? x : fmt(x)}${!t.sp && t.A && t.A[2] !== t.A[1] ? ' ' + t.A[2] : ''}</button>`).join('')}</div>` : '';
+  const { faq: _f, how: _h, table: _t, example: _e, vals: _v, formula: _x, formula2: _y, lead: _l, short: _s, ...cfg } = t;
+  const live = isConv || t.kind === 'fx', title = t.title || t.name.replace(/ Calculator$| Converter$/, '') + (t.kind === 'fx' ? ' Converter' : / Predictor$/.test(t.name) ? '' : ' Calculator'), w = title.split(' '), last = w.length > 2 ? w.slice(-1)[0] : w.pop();
+  const h1 = w.length > 2 && last === w.slice(-1)[0] ? `${w.slice(0, -1).join(' ')} <em>${last}</em>` : `${w.join(' ')} <em>${last}</em>`;
+  let formula = t.formula; if (isConv && !t.sp) { const k = clean(t.mul / t.div); formula = `${cap(t.B[1])} = ${t.A[1]} ${k >= 1 ? '×' : '÷'} ${k >= 1 ? out(k) : out(t.div / t.mul)}`; }
+  if (t.kind === 'fx') formula = 'US dollars = rupees ÷ today’s rate';
   const body = `
-<section class="c-hero${isConv || t.kind === 'fx' ? '' : ' c-hero--form'}"><div class="yd-wrap">
-<nav class="c-crumb" aria-label="Breadcrumb"><a href="${url}">Home</a><span>/</span><a href="${root}">Calculators</a><span>/</span><span aria-current="page">${t.crumb || t.name}</span></nav>
-<h1 class="yd-search__h1">${t.h1[0]} <em>${t.h1[1]}</em></h1><p class="c-lead">${t.lead}</p>
-${isConv || t.kind === 'fx' ? `<div class="c-conv">${pill(t)}<p class="c-work" aria-live="polite" id="work"></p>${chips}${t.also ? `<ul class="c-also" id="also"></ul>` : ''}</div>` : `<form class="c-form" id="form" autocomplete="off" novalidate><div class="c-form__in" id="fields"></div><div class="c-form__out" id="out" aria-live="polite"></div></form>${t.note ? `<p class="c-note">${t.note}</p>` : ''}`}
-<noscript><p class="c-note">Turn on JavaScript to use this calculator.</p></noscript></div></section>
-<section class="yd-sec"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">How to work it out yourself</h2><ol class="c-steps">${[0, 2, 4].map((i, n) => `<li><span class="c-num">${n + 1}</span><h3>${st[i]}</h3><p>${st[i + 1]}</p></li>`).join('')}</ol></div></section>
-${tbl ? `<section class="yd-sec c-band"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">${t.example ? t.example[0] : isConv || t.kind === 'fx' ? 'Common values at a glance' : 'Quick reference'}</h2>${tbl}</div></section>` : ''}
-<section class="yd-sec yd-pick" style="--yd-pick-card-bg:#f7f7f7;--yd-pick-card-border:#c4c0c0"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">More calculators</h2><ul class="yd-pick__grid">${related.map(x => card(x, root)).join('')}</ul><p class="c-all"><a class="yd-cta yd-cta--outline" href="${root}">See all ${tools.length} calculators</a></p></div></section>
-${faqBlock(faq)}${helpBand}`;
+<section class="h-hero"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><a href="${root}">Calculators</a><span>/</span><span aria-current="page">${title}</span>`, h1, t.lead)}
+<div class="h-card${t.split ? ' h-card--split' : ''}${live ? ' h-card--conv' : ''}">${img3(t.art, root, 'h-art').replace(' loading="lazy"', '')}
+${live ? convCard(t) : t.split ? `<form id="form" class="e-form" autocomplete="off" novalidate><div id="fields" class="e-in"></div><div id="out" class="e-out" aria-live="polite"></div></form>` : `<form id="form" class="t-form" autocomplete="off" novalidate><div id="fields" class="t-say"></div>${hand(t)}<p class="t-msg" id="msg" role="alert"></p><button class="yd-cta t-go" type="submit">${t.cta}</button></form><div id="out" class="t-out" tabindex="-1" hidden></div>`}
+<noscript><p class="c-note">Turn on JavaScript to use this calculator.</p></noscript></div></div></section>
+<div class="yd-wrap a-grid"><article class="a-main">
+<section class="a-sec"><h2>How it works</h2>${formula ? `<div class="a-formula"><span>Formula</span><p>${formula}</p>${t.formula2 ? `<p>${t.formula2}</p>` : ''}</div>` : ''}<ol class="a-steps">${[0, 2, 4].map((i, n) => `<li><span>${n + 1}</span><div><h3>${st[i]}</h3><p>${st[i + 1]}</p></div></li>`).join('')}</ol>${t.note ? `<p class="c-note">${t.note}</p>` : ''}</section>
+${tbl ? `<section class="a-sec"><h2>${t.example ? t.example[0] : live ? 'Quick conversion table' : 'Quick reference'}</h2>${tbl}</section>` : ''}
+${faqBlock(faq)}</article>${sidebar(t0, root)}</div>
+${degreeBand(root)}`;
   return page({ root, title: `${name} | YourDegree`, desc: strip(t.lead) + ' Free, with the formula and worked examples.', body, tool: cfg, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) } });
 }
 
+const by = k => tools.find(t => t.slug === k), catArt = { marks: 'f-favourite', money: 'deg-bcom', length: 'h-tools', area: 'h-compare', more: 'f-protected', maths: 'deg-ba' };
 const hub = `
-<section class="c-hero"><div class="yd-wrap"><nav class="c-crumb" aria-label="Breadcrumb"><a href="${url}">Home</a><span>/</span><span aria-current="page">Calculators</span></nav>
-<h1 class="yd-search__h1">Calculators for marks, money <br class="c-br">and <em>everything in between.</em></h1>
-<p class="c-lead">${tools.length} free calculators. No sign-up, and nothing you type is saved.</p>
-<div class="c-conv"><div class="c-pill c-pill--search"><label class="c-seg" for="q"><b>Find a calculator</b><span class="c-seg__in"><input id="q" type="search" autocomplete="off" placeholder="Try CGPA, EMI or cm to feet"></span></label><span class="c-swap c-swap--static" aria-hidden="true">${ico('search')}</span></div>
-<div class="c-chips">${['cgpa-to-percentage-calculator', 'cuet-score-calculator', 'education-loan-emi-calculator', 'age-calculator', 'bmi-calculator'].map(s => { const t = tools.find(x => x.slug === s); return `<a href="tool/${s}/">${t.name.replace(' Calculator', '')}</a>`; }).join('')}</div></div></div></section>
-<div class="c-jump"><div class="yd-wrap"><nav aria-label="Calculator groups">${cats.map(([k, n]) => `<a href="#${k}">${n}</a>`).join('')}</nav></div></div>
+<section class="h-hero h-hero--hub"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><span aria-current="page">Calculators</span>`, 'Do the maths. <em>Then decide.</em>', `${tools.length} free calculators for marks, fees and everyday conversions. No sign-up.`)}
+<div class="b-search"><label for="q"><b>Find a calculator</b><input id="q" type="search" autocomplete="off" placeholder="Try CGPA, EMI or cm to feet"></label><span aria-hidden="true">${ico('search')}</span></div></div></section>
+<section class="b-pop"><div class="yd-wrap"><h2 class="yd-hd">Start with these</h2><ul>${popular.map(([s, l, c]) => `<li><a href="tool/${s}/" style="background:${c}"><span><b>${short(by(s)).replace('Online ', '')}</b><small>${l}</small><i>Open ${ico('arrow')}</i></span>${img3(voice(by(s)).art, '')}</a></li>`).join('')}</ul></div></section>
 <p class="c-none" id="none" role="status" hidden></p>
-${cats.map(([k, n], i) => `<section class="yd-sec yd-pick c-cat${i % 2 ? ' c-band' : ''}" id="${k}" style="--yd-pick-card-bg:${i % 2 ? '#fff' : '#f7f7f7'};--yd-pick-card-border:#c4c0c0"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">${n}</h2><ul class="yd-pick__grid">${tools.filter(t => t.cat === k).map(t => card(t, '')).join('')}</ul></div></section>`).join('')}
-${helpBand}`;
+<div class="b-cats"><div class="yd-wrap">${cats.map(([k, n]) => `<section class="c-cat" id="${k}"><div class="b-cat">${img3(catArt[k], '')}<h2>${n}</h2></div><ul>${tools.filter(t => t.cat === k).map(t => `<li data-s="${esc((t.name + ' ' + t.short + ' ' + (t.A ? t.A.concat(t.B).join(' ') : t.kind === 'fx' ? 'indian rupees us dollars currency exchange' : '')).toLowerCase())}"><a href="tool/${t.slug}/"><b>${short(t)}</b><small>${t.short}</small>${ico('arrow')}</a></li>`).join('')}</ul></section>`).join('')}</div></div>
+${degreeBand('')}`;
 
 fs.rmSync('tool', { recursive: true, force: true });
 for (const t of tools) { fs.mkdirSync('tool/' + t.slug, { recursive: true }); fs.writeFileSync(`tool/${t.slug}/index.html`, toolPage(t)); }

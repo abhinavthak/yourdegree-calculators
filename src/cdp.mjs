@@ -1,6 +1,6 @@
 import {spawn} from 'child_process';import fs from 'fs';import os from 'os';
 export async function open(w=1440,h=900,mobile=false){
- const port=9300+Math.floor(Math.random()*500);const dir=fs.mkdtempSync(os.tmpdir()+'/cdp-');
+ const port=20000+Math.floor(Math.random()*30000);const dir=fs.mkdtempSync(os.tmpdir()+'/cdp-');
  const p=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+dir,'--no-first-run','--hide-scrollbars',`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore'});
  let t;for(let i=0;i<60;i++){try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type=='page');if(t)break}catch{}await new Promise(r=>setTimeout(r,200))}
  const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const cb={},errs=[];
