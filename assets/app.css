@@ -9,7 +9,7 @@ body{font-family:var(--font-gsans);-webkit-font-smoothing:antialiased;color:#1a2
 
 /* hero */
 .h-hero{position:relative;isolation:isolate;padding:22px 0 0;color:#fff}
-.h-hero::before{content:"";position:absolute;z-index:-1;inset:0 0 150px;background:linear-gradient(180deg,rgba(22,25,34,.86),rgba(22,25,34,.66) 55%,rgba(22,25,34,.8)),url(img/hero.webp) 50% 62%/cover #20262e}
+.h-hero::before{content:"";position:absolute;z-index:-1;inset:0 0 110px;background:linear-gradient(180deg,#01102f 0,rgba(1,16,47,0) 220px),url(img/hero-campus.webp) 50% 100%/max(100%,1280px) auto no-repeat #01102f}
 .c-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:rgba(255,255,255,.78)}.c-crumb a:hover{color:#fff;text-decoration:underline}.c-crumb [aria-current]{color:#fff}
 .h-title{margin:44px 0 0;text-align:center;font-family:var(--font-jak);font-weight:700;font-size:clamp(30px,4vw,50px);line-height:1.12;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.35)}.h-title em{font-style:normal;color:#ff5a63}
 .h-lead{margin:14px auto 0;max-width:56ch;text-align:center;font-size:19px;line-height:1.5;text-wrap:balance;color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(0,0,0,.4)}
@@ -98,7 +98,7 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;
 @media (max-width:1100px){.a-grid{grid-template-columns:1fr;gap:56px}.a-side{position:static;grid-template-columns:1fr 1fr;align-items:start}.b-pop ul{grid-template-columns:1fr 1fr}.b-pop a{min-height:290px}.c-cat{grid-template-columns:180px 1fr}.c-cat ul{grid-template-columns:1fr 1fr}.h-card .h-art{right:4px;top:-84px;width:120px;height:120px}.h-lead{padding-inline:60px}.e-form{grid-template-columns:1fr}}
 @media (max-width:759px){
 .yd-home{--yd-gut:16px}.h-hero{padding-top:16px}.c-crumb{font-size:13px}.h-title{margin-top:26px;font-size:32px}.h-lead{font-size:17px;padding:0 6px}
-.h-hero::before{inset:0 0 240px}.h-hero--hub::before{inset:0}
+.h-hero::before{inset:0 0 200px;background-size:auto,1050px auto}.h-hero--hub::before{inset:0}
 .h-card{margin-top:64px;padding:42px 18px 30px;border-radius:28px}.h-card--split{padding:12px}.h-card .h-art{width:92px;height:92px;top:-64px;right:10px}
 .c-rows div{font-size:15.5px}
 .v-row{grid-template-columns:1fr}.v-box{padding:16px 20px 14px}.v-box input{font-size:36px}.v-box input[data-long]{font-size:26px;line-height:46.8px}.v-eq{line-height:44px}.v-work{font-size:17px}.c-also{grid-template-columns:1fr 1fr}
@@ -142,5 +142,6 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;
 .yd-page.yd-page.yd-page :is(.a-ex,.a-pair) h3{margin:0;font-family:var(--font-calsans);font-weight:400;font-synthesis:none;font-size:18px;line-height:1.35;color:#141a24}
 @media (max-width:1100px){.a-grid{grid-template-columns:1fr}.h-card .h-art{right:0;top:-70px;width:92px;height:92px}.e-out{min-height:0}.c-cat ul{gap:2px 12px}}
 @media (max-width:759px){.h-title{margin-top:18px;font-size:27px}.h-hero--hub .h-title{font-size:32px}.h-lead{font-size:15.5px;padding:0 24px}.h-card{margin-top:46px;border-radius:22px}.h-card--split{padding:8px}.h-card--conv{padding:26px 16px 20px}.h-card .h-art{width:70px;height:70px;top:-46px;right:8px}.e-in{padding:18px 10px 10px;gap:18px}.e-out{padding:20px 16px;border-radius:16px}.c-in{height:50px}.c-in select{line-height:47px}.o-big{font-size:max(26px,min(52px,calc(60px / var(--n))))}.v-row{grid-template-columns:1fr}.v-eq{line-height:30px;font-size:22px}.a-sec>h2,.b-pop .yd-hd,.b-deg .yd-hd{font-size:23px}.a-sec+.a-sec{margin-top:40px}.a-formula p{font-size:17px}.a-toc{padding:16px 18px;margin-bottom:34px}.a-toc ul{columns:1}.a-toc a{padding:5px 0}.a-pair,.a-exs--2{grid-template-columns:1fr}.b-pop a{min-height:0;padding:16px 10px 16px 18px}.b-pop img{width:80px;height:80px}.b-pop b{font-size:19px}.b-cat img{width:48px;height:48px}.b-cat h2{font-size:21px}.c-table th,.c-table td{padding:9px 12px}.c-table{font-size:15px}.c-in input{font-size:17px}.is-calculators-for-fractions .c-f>legend{font-size:13px}}
+.c-empty{text-wrap:balance}.h-title em{color:#ff7a80}@media (min-width:760px){.h-hero:has(.h-card--conv)::before{bottom:44px}}.h-hero--hub{padding-bottom:132px}@media (max-width:759px){.h-hero--hub{padding-bottom:138px}.h-hero--hub::before{inset:0;background-size:auto,450px auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}

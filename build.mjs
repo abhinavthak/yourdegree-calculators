@@ -36,7 +36,7 @@ function page({ root, title, desc, body, ld, tool }) {
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex">
 <link rel="icon" href="${root}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${root}assets/site.css?v=${v}"><link rel="stylesheet" href="${root}assets/app.css?v=${v}">
+<link rel="preload" as="image" href="${root}assets/img/hero-campus.webp"><link rel="stylesheet" href="${root}assets/site.css?v=${v}"><link rel="stylesheet" href="${root}assets/app.css?v=${v}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body class="__variable_cebf9c __variable_1e10f8 __variable_4b17fb overflow-x-clip" data-theme="red">
 <a class="c-skip" href="#main">Skip to the calculator</a>
