@@ -1,0 +1,3 @@
+// node src/serve.mjs [port]
+import http from 'http'; import fs from 'fs'; import path from 'path'; const T = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', woff: 'font/woff' };
+const root = path.resolve('.'); http.createServer((q, s) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(root)) f = ''; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'text/plain' }); s.end(e ? 'Not found' : d); }); }).listen(+process.argv[2] || 8931, '127.0.0.1', 511);

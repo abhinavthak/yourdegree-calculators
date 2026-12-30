@@ -1,0 +1,28 @@
+import { createRequire } from 'module'; import assert from 'assert'; import { tools } from './src/tools.mjs';
+const { compute: c, special: s, linear, age, D, fmt } = createRequire(import.meta.url)('./assets/calc.js'); let n = 0; const eq = (a, b, m) => { n++; assert.deepStrictEqual(a, b, m); };
+const L = (slug, x, y, back) => { const t = tools.find(t => t.slug === slug); eq(linear(t.mul, t.div, String(x), back).y, y, slug); };
+// independent reference values
+L('million-to-lakhs-calculator', 4.5, 45); L('million-to-crore-calculator', 75, 7.5); L('million-to-rupees-calculator', 2.5, 2500000); L('billion-to-rupees-calculator', 1, 1e9);
+L('meter-feet-calculator', .3048, 1); L('centimeter-to-feet-calculator', 182.88, 6); L('feet-to-centimeters-calculator', 1, 30.48); L('inch-to-centimeter-calculator', 12, 30.48); L('inches-to-feet-calculator', 66, 5.5); L('meter-to-inch-calculator', .0254, 1);
+L('meter-to-kilometer-calculator', 1500, 1.5); L('meters-to-centimeters-calculator', 1.65, 165); L('centimeter-to-meter-calculator', 165, 1.65); L('meter-to-millimeter-calculator', 2.4, 2400); L('millimeters-to-centimeters-calculator', 297, 29.7); L('centimeters-to-millimeters-calculator', 3.5, 35); L('millimeter-to-inches-calculator', 25.4, 1); L('decameters-to-meters-calculator', 5, 50); L('kilometer-to-miles-calculator', 1.609344, 1);
+L('square-meter-to-square-feet-calculator', .09290304, 1); L('square-foot-to-square-meter-calculator', 1000, 92.90304); L('acres-to-square-feet-calculator', 1, 43560); L('acres-to-square-meters-calculator', 1, 4046.8564224); L('hectare-to-acre-calculator', 1, 2.47105381467);
+L('lbs-to-kg-calculator', 50, 22.6796185); L('gallons-to-liters-calculator', 1, 3.785411784); L('cubic-foot-to-cubic-meter-calculator', 1, .028316846592); L('hours-to-minutes-calculator', 1.75, 105);
+for (const t of tools.filter(t => t.mul)) for (const x of [.1, 1, 7, 1234.5]) { const y = linear(t.mul, t.div, String(x)).y; assert(Math.abs(linear(t.mul, t.div, String(y), true).y - x) < 1e-8 * x, t.slug); n++; }
+const A = (a, b) => { const r = age(D(a), D(b)); return [r.y, r.m, r.d]; };
+eq(A('2001-01-31', '2026-03-01'), [25, 1, 1]); eq(A('2009-01-01', '2027-01-01'), [18, 0, 0]); eq(A('2005-08-15', '2027-01-01'), [21, 4, 17]); eq(A('2002-03-31', '2027-01-01'), [24, 9, 1]); eq(A('2000-02-29', '2027-01-01'), [26, 10, 3]); eq(age(D('2000-05-05'), D('2026-05-05')).next, 0); eq(age(D('2000-05-05'), D('2026-05-04')).next, 1); assert(c['age-calculator']({ dob: '2030-01-01', on: '2026-01-01' }).err);
+for (let i = 0; i < 3000; i++) { const a = new Date(Date.UTC(1950, 0, 1) + Math.random() * 2.2e12), b = new Date(+a + Math.random() * 1.5e12); a.setUTCHours(0, 0, 0, 0); b.setUTCHours(0, 0, 0, 0); const r = age(a, b); assert(r.m >= 0 && r.m < 12 && r.d >= 0 && r.d < 31 && r.next >= 0 && r.next < 367, a + ' ' + b); } n++;
+const B = (k, v) => c[k](v).big;
+eq(B('cgpa-to-percentage-calculator', { dir: 'c', score: '8.2', rule: '9.5' }), '77.9%'); eq(B('cgpa-to-percentage-calculator', { dir: 'p', score: '77.9', rule: '9.5' }), '8.2'); assert(c['cgpa-to-percentage-calculator']({ dir: 'p', score: '99', rule: '9.5' }).err);
+eq(B('sgpa-to-percentage-calculator', { sems: [['8.1'], ['7.8'], ['']], rule: '7.5' }), '72%'); eq(B('gpa-to-percentage-calculator', { scale: '4', score: '3.4' }), '85%');
+const pc = (mode, a, b) => B('percentage-calculator-online', { mode, a, b }); eq(pc('of', '18', '2,500'), '450'); eq(pc('is', '432', '600'), '72%'); eq(pc('ch', '75', '150'), '50%');
+eq(B('cuet-score-calculator', { exam: 'ug', right: '36', wrong: '8' }), '172'); eq(B('cuet-score-calculator', { exam: 'pg', right: '75', wrong: '' }), '300'); assert(c['cuet-score-calculator']({ exam: 'ug', right: '45', wrong: '6' }).err);
+eq(c['cuet-pg-college-predictor']({ score: '182', cuts: [['a', '170'], ['b', '190'], ['c', '160'], ['d', '240']] }).list.map(x => x.tag[0]), ['Safer', 'Close', 'Borderline', 'Reach']);
+eq(B('cat-percentile-calculator', { mode: 'rank', rank: '2,500', n: '2,50,000' }), '99'); eq(B('cat-percentile-calculator', { mode: 'list', list: '80, 90, 95, 60', score: '90' }), '62.5');
+eq(B('education-loan-emi-calculator', { p: 1e5, r: 12, n: 6, m: 0 }), '₹17,255'); eq(B('education-loan-emi-calculator', { p: 12000, r: 0, n: 12, m: 6 }), '₹1,000');
+eq(B('how-to-calculate-roi-calculator', { cost: '100000', ret: '135000', years: '3' }), '35%'); eq(B('online-university-roi-calculator', { fee: '150000', now: '300000', after: '400000', years: '3' }), '100%');
+const f = (a, op, b) => B('calculators-for-fractions', { f1: a, op, f2: b }); eq(f([3, 4], '+', [2, 5]), '23/20'); eq(f([3, 4], '÷', [2, 5]), '15/8'); eq(f([1, 2], '÷', [-1, 3]), '-3/2'); eq(f([1, 2], '−', [1, 2]), '0'); assert(c['calculators-for-fractions']({ f1: [1, 0], op: '−', f2: [1, 2] }).err); assert(c['calculators-for-fractions']({ f1: [1, 2], op: '÷', f2: [0, 3] }).err);
+eq(B('bmi-calculator', { h: '168', w: '62', std: 'in' }), '22'); eq(c['bmi-calculator']({ h: '170', w: '68', std: 'in' }).sub, 'Overweight'); eq(c['bmi-calculator']({ h: '170', w: '68', std: 'who' }).sub, 'Healthy range');
+eq(B('volume-of-cuboid-calculator', { l: '40', w: '25', h: '30', unit: 'cm' }), '30,000 cm³'); eq(c['volume-of-cuboid-calculator']({ l: '40', w: '25', h: '30', unit: 'cm' }).rows[1][1], '30 litres');
+eq(s.decfrac.ab('0.375').v, '3/8'); eq(s.decfrac.ab('-2.75').v, '-11/4'); eq(s.decfrac.ab('0').v, '0/1'); eq(s.decfrac.ba('2 3/4').v, '2.75'); assert(s.decfrac.ba('1/0').err);
+eq(s.binhex.ab('11111010').v, 'FA'); eq(s.binhex.ab('1'.repeat(60)).v, 'F'.repeat(15)); eq(s.binhex.ba('0xFA').v, '11111010'); assert(s.binhex.ab('102').err);
+eq(fmt(1234567.891), '12,34,567.89'); console.log(n, 'checks passed');
