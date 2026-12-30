@@ -22,7 +22,7 @@
   document.addEventListener('click', e => { if (!e.target.closest('[data-header-keep-open]')) closeAll(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = open; closeAll(); b?.focus(); } });
   // Buttons that open a dialog on the live site go to the live site here.
-  $$('#header button,#header-mobile button').forEach(b => { const t = b.textContent.trim(); if (/^(Sign up|Compare)/.test(t) && !b.hasAttribute('aria-controls')) b.addEventListener('click', () => location.href = HOME); if (/^Book a free/.test(t)) b.addEventListener('click', () => location.href = HOME + 'contact/'); });
+  $$('#header button,#header-mobile button').forEach(b => { const t = b.textContent.trim(); if (/^(Sign up|Compare)/.test(t) && !b.hasAttribute('aria-controls')) b.addEventListener('click', () => location.href = HOME); if (/^Book a free/.test(t)) b.setAttribute('data-lead-open', ''); });
   // University menu: the mobile accordion holds every list, the desktop menu shows the hovered one.
   const mob = $$('#site-header-mobile-panel-topUniversities li').filter(li => li.firstElementChild?.matches('button'));
   mob.forEach(li => { const b = li.firstElementChild, d = b.nextElementSibling; b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; mob.forEach(l => { l.firstElementChild.setAttribute('aria-expanded', 'false'); l.firstElementChild.nextElementSibling.className = 'hidden'; $('svg', l.firstElementChild).classList.remove('rotate-180'); }); if (o) { b.setAttribute('aria-expanded', 'true'); d.className = 'px-[8px] pb-[10px]'; $('svg', b).classList.add('rotate-180'); } }); });
@@ -31,6 +31,38 @@
     rows.forEach((r, i) => { const go = () => { rows.forEach(x => x.classList.remove('bg-[#f3f3f4]')); r.classList.add('bg-[#f3f3f4]'); const a = r.firstElementChild; if (learn) { learn.href = a.href; r.append(learn); } rp.textContent = 'Programs Offered · ' + a.textContent.trim(); const src = mob[i] && $('ul', mob[i]); if (src) rl.innerHTML = src.innerHTML; }; r.addEventListener('mouseenter', go); r.firstElementChild.addEventListener('focus', go); }); }
   $$('.yd-foot__btn').forEach(b => b.addEventListener('click', () => { const o = b.closest('.yd-foot__col').classList.toggle('yd-foot__col--open'); b.setAttribute('aria-expanded', o); }));
   $$('.yd-faqs__q').forEach(b => b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); document.getElementById(b.getAttribute('aria-controls')).hidden = !o; }));
+
+  /* ---------------- lead form (inline card + popup) ----------------
+     Nothing is sent yet. To connect a CRM, listen for the `yd:lead` event on document: event.detail has the fields, page and place. */
+  const pop = $('#lead');
+  if (pop) {
+    let from;
+    const shut = () => pop.close();
+    document.addEventListener('click', e => { const b = e.target.closest('[data-lead-open]'); if (!b) return; e.preventDefault(); closeAll(); from = b; pop.showModal(); document.documentElement.classList.add('l-lock'); (pop.querySelector('form:not([hidden]) input') || $('[data-lead-done]', pop)).focus(); });
+    pop.addEventListener('close', () => { document.documentElement.classList.remove('l-lock'); if (from?.getClientRects().length) from.focus(); });
+    $('.l-x', pop).addEventListener('click', shut);
+    let down; pop.addEventListener('pointerdown', e => down = e.target === pop); pop.addEventListener('click', e => { if (down && e.target === pop) shut(); });
+    const phone = v => { let d = v.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1); return d; };
+    const rule = {
+      name: v => /\p{L}.*\p{L}/u.test(v) ? '' : 'Enter your full name.',
+      phone: v => /^[6-9]\d{9}$/.test(phone(v)) ? '' : 'Enter a 10-digit mobile number.',
+      email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email, like name@example.com.'
+    };
+    const forms = $$('form[data-lead]');
+    const check = i => { const m = rule[i.name](i.value.trim()); i.toggleAttribute('aria-invalid', !!m); if (m) i.setAttribute('aria-invalid', 'true'); document.getElementById(i.id + '-e').textContent = m; return !m; };
+    forms.forEach(f => {
+      const need = Object.keys(rule).map(n => f.elements[n]), done = f.nextElementSibling;
+      need.forEach(i => { i.addEventListener('input', () => { if (i.hasAttribute('aria-invalid')) check(i); }); i.addEventListener('change', () => { if (i.value.trim()) check(i); }); });
+      f.addEventListener('submit', e => {
+        e.preventDefault(); const bad = need.filter(i => !check(i)); if (bad.length) return bad[0].focus();
+        const d = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()])); d.phone = '+91' + phone(d.phone);
+        document.dispatchEvent(new CustomEvent('yd:lead', { detail: { ...d, page: location.pathname, place: f.dataset.lead } }));
+        forms.forEach(g => { for (const k in d) if (g !== f) g.elements[k].value = k === 'phone' ? phone(d.phone) : d[k]; const o = g.nextElementSibling; g.hidden = true; o.hidden = false; $('h3', o).textContent = `Thanks, ${d.name.split(/\s+/)[0]}.`; $('p', o).textContent = `A counsellor would call you on +91\u00a0${phone(d.phone).replace(/(\d{5})/, '$1\u00a0')}.`; });
+        done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'nearest' });
+      });
+      $('.l-edit', done).addEventListener('click', () => { forms.forEach(g => { g.hidden = false; g.nextElementSibling.hidden = true; }); f.elements.name.focus(); });
+    });
+  }
 
   /* ---------------- calculator list ---------------- */
   const q = $('#q');

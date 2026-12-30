@@ -19,3 +19,7 @@ Pages carry `noindex` because this is a prototype. Remove it in `build.mjs` when
 The formula line and 3D object for each tool live in `src/voice.mjs`; tool data and page text in `src/tools.mjs`.
 
 Long-form text (unit explanations, uses, mistakes, worked examples) lives in `src/content.mjs`. The `g-*` artwork was generated with ChatGPT; `src/cut-art.mjs` cuts it out of `src/art/sheet.png`. The hero banner `assets/img/hero-campus.webp` is also ChatGPT-made.
+
+## Lead form
+
+One form (`leadForm` in `build.mjs`), used as an inline card on every page and as a popup opened by anything with `data-lead-open`. It is **not connected**: nothing is sent or stored. To connect it, listen for the `yd:lead` event on `document` (`event.detail` has the fields, `page` and `place`) and remove the `.l-demo` line.

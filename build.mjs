@@ -42,7 +42,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <a class="c-skip" href="#main">Skip to the calculator</a>
 <div class="overflow-x-clip"><div class="yd-page">
 ${header.replaceAll('{{root}}', root)}
-<main id="main" class="yd-home${tool ? ' is-' + tool.slug : ''}">${body}</main>
+<main id="main" class="yd-home${tool ? ' is-' + tool.slug : ''}">${body}${leadPopup(root)}</main>
 ${footer.replaceAll('{{root}}', root)}
 </div></div>
 ${tool ? `<script>window.TOOL=${JSON.stringify(tool).replace(/</g, '\\u003c')}</script>` : ''}${tool?.slug === 'online-university-roi-calculator' ? `<script src="${root}assets/programs.js?v=${v}"></script>` : ''}
@@ -56,8 +56,19 @@ const degreeBand = root => `<section class="yd-sec yd-pick b-deg" style="--yd-pi
 
 const faqBlock = faq => `<section class="a-sec" id="questions-people-ask"><h2>Questions people ask</h2><div class="yd-faqs__list a-faq">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></section>`;
 
+// Lead form. Same fields as the live site's form; one markup for the inline card and the popup.
+const quals = ['10th Pass', '12th Pass', 'Diploma', 'Graduation'], interests = ['MBA', 'MCA', 'BBA', 'BCA', 'B.Com', 'M.Com', 'BA', 'MA', 'B.Sc', 'M.Sc', 'Data Science', 'Digital Marketing', 'Other'];
+const leadForm = k => {
+  const inp = (n, label, attrs, pre = '') => `<div class="l-f"><label for="${k}-${n}">${label}</label><div class="c-in">${pre}<input id="${k}-${n}" name="${n}" aria-describedby="${k}-${n}-e" ${attrs}></div><p class="l-err" id="${k}-${n}-e"></p></div>`;
+  const sel = (n, label, list) => `<div class="l-f"><label for="${k}-${n}">${label} <i>(optional)</i></label><div class="c-in"><select id="${k}-${n}" name="${n}"><option value="">Choose one</option>${list.map(x => `<option>${x}</option>`).join('')}</select>${ico('down')}</div></div>`;
+  return `<form class="l-form" data-lead="${k}" novalidate>${inp('name', 'Full name', 'type="text" autocomplete="name" maxlength="80" required')}${inp('phone', 'Phone number', 'type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" required', '<span>+91</span>')}${inp('email', 'Email', 'type="email" inputmode="email" autocomplete="email" maxlength="120" required')}${sel('qualification', 'Highest qualification', quals)}${sel('interest', 'Area of interest', interests)}<div class="l-go"><button class="yd-cta" type="submit">Request a call</button></div><p class="l-terms">By clicking, I accept the <a href="${url}terms" target="_blank" rel="noopener">T&amp;C</a> and <a href="${url}privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</p></form><div class="l-done" data-lead-done tabindex="-1" hidden><h3></h3><p></p><p class="l-demo">Demo only: this form isn’t connected yet, so your details were not sent or saved.</p><button type="button" class="l-edit">Edit details</button></div>`;
+};
+const leadHead = (root, tag, id = '') => `<div class="l-head">${img3('f-replies', root)}<div><${tag}${id}>Talk to a counsellor</${tag}><p>Free help choosing a degree and university.</p></div></div>`;
+const leadInline = root => `<section class="l-card" aria-label="Talk to a counsellor">${leadHead(root, 'h2')}${leadForm('inline')}</section>`;
+const leadPopup = root => `<dialog class="l-pop" id="lead" aria-labelledby="lead-h"><button type="button" class="c-x l-x" aria-label="Close">${ico('x')}</button>${leadHead(root, 'h2', ' id="lead-h"')}${leadForm('popup')}</dialog>`;
+
 const sidebar = (t, root) => { const order = [t.cat, ...cats.map(c => c[0]).filter(c => c !== t.cat)];
-  return `<aside class="a-side"><div class="s-help">${img3('f-replies', root)}<h2>Stuck on which degree to pick?</h2><p>Talk it through with a counsellor. It’s free.</p><a class="yd-cta" href="${url}contact/">Talk to a counsellor</a></div><nav class="s-tools" aria-label="All calculators"><h2>All calculators</h2><div class="s-scroll">${order.map(c => `<h3>${cats.find(x => x[0] === c)[1]}</h3><ul>${tools.filter(x => x.cat === c).map(x => `<li><a href="${root}tool/${x.slug}/"${x === t ? ' aria-current="page"' : ''}>${short(x)}</a></li>`).join('')}</ul>`).join('')}</div></nav></aside>`; };
+  return `<aside class="a-side"><div class="s-help">${img3('f-replies', root)}<h2>Stuck on which degree to pick?</h2><p>Talk it through with a counsellor. It’s free.</p><a class="yd-cta" href="${url}contact/" data-lead-open aria-haspopup="dialog">Talk to a counsellor</a></div><nav class="s-tools" aria-label="All calculators"><h2>All calculators</h2><div class="s-scroll">${order.map(c => `<h3>${cats.find(x => x[0] === c)[1]}</h3><ul>${tools.filter(x => x.cat === c).map(x => `<li><a href="${root}tool/${x.slug}/"${x === t ? ' aria-current="page"' : ''}>${short(x)}</a></li>`).join('')}</ul>`).join('')}</div></nav></aside>`; };
 
 const table = (heads, rows) => `<div class="c-tablew"><table class="c-table"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
@@ -129,7 +140,7 @@ function toolPage(t0) {
   const how = ['How it works', `${formula ? `<div class="a-formula"><span>Formula</span><p>${formula}</p>${t.formula2 ? `<p>${t.formula2}</p>` : ''}</div>` : ''}<ol class="a-steps">${[0, 2, 4].map((i, n) => `<li><span>${n + 1}</span><div><h3>${st[i]}</h3><p>${st[i + 1]}</p></div></li>`).join('')}</ol>${t.note ? `<p class="c-note">${t.note}</p>` : ''}`];
   const heads = [how[0], ...long.before.map(x => x[0]), ...(tbl ? [tblH] : []), ...long.after.map(x => x[0]), 'Questions people ask'];
   const toc = `<nav class="a-toc" aria-label="On this page"><b>On this page</b><ul>${heads.map(h => `<li><a href="#${slugify(h)}">${h}</a></li>`).join('')}</ul></nav>`;
-  const article = sec(...how) + long.before.map(writeUp).join('') + (tbl ? sec(tblH, tbl) : '') + long.after.map(writeUp).join('');
+  const article = sec(...how) + long.before.map(writeUp).join('') + leadInline(root) + (tbl ? sec(tblH, tbl) : '') + long.after.map(writeUp).join('');
   const body = `
 <section class="h-hero"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><a href="${root}">Calculators</a><span>/</span><span aria-current="page">${title}</span>`, h1, t.lead)}
 <div class="h-card${live ? ' h-card--conv' : ' h-card--split'}">${img3(t.art, root, 'h-art').replace(' loading="lazy"', '')}
@@ -149,6 +160,7 @@ const hub = `
 <section class="b-pop"><div class="yd-wrap"><h2 class="yd-hd">Start with these</h2><ul>${popular.map(([s, l, c]) => `<li><a href="tool/${s}/" style="background:${c}"><span><b>${short(by(s)).replace('Online ', '')}</b><small>${l}</small><i>Open ${ico('arrow')}</i></span>${img3(voice(by(s)).art, '')}</a></li>`).join('')}</ul></div></section>
 <p class="c-none" id="none" role="status" hidden></p>
 <div class="b-cats"><div class="yd-wrap">${cats.map(([k, n]) => `<section class="c-cat" id="${k}"><div class="b-cat">${img3(catArt[k], '')}<h2>${n}</h2></div><ul>${tools.filter(t => t.cat === k).map(t => `<li data-s="${esc((t.name + ' ' + t.short + ' ' + (t.A ? t.A.concat(t.B).join(' ') : t.kind === 'fx' ? 'indian rupees us dollars currency exchange' : '')).toLowerCase())}"><a href="tool/${t.slug}/"><b>${short(t)}</b><small>${t.short}</small>${ico('arrow')}</a></li>`).join('')}</ul></section>`).join('')}</div></div>
+<div class="yd-wrap l-hub">${leadInline('')}</div>
 ${degreeBand('')}`;
 
 fs.rmSync('tool', { recursive: true, force: true });

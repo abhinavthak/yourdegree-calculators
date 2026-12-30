@@ -115,7 +115,7 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;
 /* TYPE. site.css has ".yd-page :not(code):not(pre):not(kbd){font-family:inherit}", so every font choice must outrank it: keep them all here, behind .yd-page.yd-page.yd-page.
    Three levels: Jakarta bold = page title and answers, Cal Sans = headings, Google Sans = reading text. */
 .yd-page.yd-page.yd-page :is(.h-title,.h-title em,.o-big,.o-big span,.o-big small,.v-box input,.e-tiles b,.e-donut b,.a-formula p,.a-steps li>span){font-family:var(--font-jak);font-weight:700}
-.yd-page.yd-page.yd-page :is(.a-sec>h2,.a-steps h3,.s-help h2,.s-tools h2,.b-deg h2,.b-pop h2,.b-pop b,.b-cat h2,.yd-pick__title){font-family:var(--font-calsans);font-weight:400;letter-spacing:.005em;font-synthesis:none;color:#141a24}
+.yd-page.yd-page.yd-page :is(.a-sec>h2,.a-steps h3,.s-help h2,.l-head h2,.l-done h3,.s-tools h2,.b-deg h2,.b-pop h2,.b-pop b,.b-cat h2,.yd-pick__title){font-family:var(--font-calsans);font-weight:400;letter-spacing:.005em;font-synthesis:none;color:#141a24}
 /* sizes: title 40, answer 60, section 26, sub-heading 18, reading text 16, small 14 */
 .h-title{margin-top:26px;font-size:clamp(28px,3.1vw,40px);line-height:1.15;letter-spacing:-.03em;word-spacing:.08em}.h-hero--hub .h-title{margin-top:36px;font-size:clamp(30px,3.6vw,48px)}
 .h-lead{margin-top:10px;font-size:16.5px;color:rgba(255,255,255,.86)}
@@ -149,3 +149,14 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;
 .c-empty{text-wrap:balance}.h-title em{color:#ff7a80}@media (min-width:760px){.h-hero:has(.h-card--conv)::before{bottom:44px}}.h-hero--hub{padding-bottom:132px}@media (max-width:759px){.h-hero--hub{padding-bottom:138px}.h-hero--hub::before{inset:0;background-size:auto,450px auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}
+
+/* lead form: inline card and popup */
+.l-card,.l-pop{color:var(--ink)}.l-card{margin:48px 0;padding:26px 28px 24px;border-radius:24px;background:#fdf1ea}.l-hub{margin-bottom:64px}.l-hub .l-card{margin-top:0}
+.l-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.l-head img{width:64px;height:64px;object-fit:contain;flex:none}.l-head h2{margin:0;font-size:24px;line-height:1.2}.l-head p{margin:4px 0 0;font-size:15.5px;line-height:1.45;color:var(--soft)}
+.l-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.l-f{min-width:0}.l-f label{display:block;margin-bottom:6px;font-size:15px;font-weight:600;line-height:1.35}.l-f label i{font-style:normal;font-weight:400;color:var(--mute)}
+.l-f .c-in input,.l-f .c-in select{font-size:16px;font-weight:500}.l-f .c-in:has([aria-invalid=true]){border-color:#b42318}.l-err{margin:6px 0 0;font-size:14px;line-height:1.4;color:#b42318}.l-err:empty{display:none}
+.l-go{padding-top:26px}.l-go .yd-cta{width:100%;height:52px;border-radius:14px;font-size:16px}.l-terms{grid-column:1/-1;margin:0;font-size:14px;line-height:1.45;color:var(--soft)}.l-terms a{color:var(--ink);text-decoration:underline}
+.l-form[hidden],.l-done[hidden]{display:none}.l-done{outline:0}.l-done h3{margin:0;font-size:22px;line-height:1.25}.l-done p{margin:6px 0 0;font-size:16px;line-height:1.5}.l-done .l-demo{font-size:14px;color:var(--soft)}.l-edit{all:unset;cursor:pointer;margin-top:14px;font-size:15px;font-weight:600;text-decoration:underline}
+.l-pop{position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:26px 28px 24px;border:0;border-radius:24px;background:#fff;box-shadow:0 30px 80px rgba(1,16,47,.35)}.l-pop:not([open]){display:none}.l-pop::backdrop{background:rgba(1,16,47,.6)}.l-lock{overflow:hidden}
+.l-pop .l-form{grid-template-columns:1fr;gap:12px}.l-pop .l-go{padding-top:4px}.l-pop .c-in{height:48px}.l-pop .c-in select{line-height:45px}.l-pop .l-head{margin-bottom:16px;padding-right:36px}.l-x{position:absolute;top:14px;right:14px}
+@media (max-width:759px){.l-card{margin:40px 0;padding:22px 18px 20px}.l-form{grid-template-columns:1fr;gap:14px}.l-go{padding-top:4px}.l-head img{width:54px;height:54px}.l-head h2{font-size:22px}.l-pop{padding:20px 18px}}
