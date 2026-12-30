@@ -1,4 +1,5 @@
 // node build.mjs  ->  writes index.html, tool/<slug>/index.html
+import { universities } from './src/universities.mjs';
 import fs from 'fs'; import { createRequire } from 'module'; import { tools, cats } from './src/tools.mjs'; import { units, conv as convText, forms } from './src/content.mjs'; import { voice, art, popular, degrees } from './src/voice.mjs';
 const calc = createRequire(import.meta.url)('./assets/calc.js'); const { fmt, out, clean, special, compute } = calc;
 const read = f => fs.readFileSync('src/site/' + f, 'utf8'); const header = read('header.html'), footer = read('footer.html');
@@ -53,6 +54,9 @@ ${tool ? `<script>window.TOOL=${JSON.stringify(tool).replace(/</g, '\\u003c')}</
 const short = t => t.name.replace(/ Calculator$| Converter$/, '');
 const img3 = (n, root, c = '') => `<img class="${c}" src="${root}assets/img/3d/${n}.${n.startsWith('g-') ? 'webp' : 'png'}" alt="" width="128" height="128" loading="lazy">`;
 const degreeBand = root => `<section class="yd-sec yd-pick b-deg" style="--yd-pick-card-bg:#fff;--yd-pick-card-border:#d9dade"><div class="yd-wrap"><h2 class="yd-hd yd-hd--center">Numbers done. Now pick a degree.</h2><p class="b-sub">UGC-entitled online programs you can compare side by side.</p><ul class="yd-pick__grid">${degrees.map(([n, u, i]) => `<li><a class="yd-pick__card" href="${url}${u}/">${img3(i, root, 'yd-pick__icon')}<span class="yd-pick__text"><span class="yd-pick__title">${n}</span><span class="yd-pick__meta">See universities</span></span>${ico('arrow', 'yd-pick__arrow')}</a></li>`).join('')}</ul></div></section>`;
+
+const pgBtn = (label, d) => `<button type="button" class="yd-pager__btn" aria-label="${label} universities"><svg viewBox="0 0 24 24" aria-hidden="true" class="yd-ico"><path d="${d}"></path></svg></button>`;
+const uniWidget = root => `<section class="yd-sec yd-uni" aria-labelledby="uni-h" data-uni style="--yd-uni-bg:#fafafa;--yd-uni-badge-bg:#fff;--yd-uni-badge-text:#000;--yd-uni-location:#000"><div class="yd-wrap"><div class="yd-uni__copy"><h2 class="yd-hd yd-hd--center" id="uni-h">Top universities on YourDegree</h2><p class="yd-uni__sub">UGC-approved institutions offering online degree programs.</p></div><ul class="yd-track yd-uni__track">${universities.map(([s, n, g, c, e, p, x]) => `<li class="yd-uni__item"><a class="yd-uni__card" href="${url}universities/${s}/"><span class="yd-uni__banner"><img src="${root}assets/img/uni/${s}.webp" alt="" width="640" height="480" loading="lazy" decoding="async"><span class="yd-uni__badge">${g}</span></span><span class="yd-uni__body"><span class="yd-uni__logo"><img src="${root}assets/img/uni/${s}-logo.webp" alt="" loading="lazy" decoding="async"></span><span class="yd-uni__name">${n}</span><span class="yd-uni__location"><b>${c}</b><b> · </b>Est. ${e}</span><span class="yd-uni__stats">${p} online programs${x ? ` · ${x}+ specialisations` : ''}</span></span></a></li>`).join('')}</ul><div class="yd-pager yd-uni__pager">${pgBtn('Previous', 'M19 12H5M11 6l-6 6 6 6')}<span class="yd-pager__pill yd-pager__pill--alone" aria-live="polite">1/3</span>${pgBtn('Next', 'M5 12h14M13 6l6 6-6 6')}</div></div></section>`;
 
 const faqBlock = faq => `<section class="a-sec" id="questions-people-ask"><h2>Questions people ask</h2><div class="yd-faqs__list a-faq">${faq.map(([q, a], i) => `<div class="yd-faqs__item"><h3><button type="button" class="yd-faqs__q" aria-expanded="${!i}" aria-controls="faq-${i}">${q}${ico('down')}</button></h3><div id="faq-${i}" class="yd-faqs__a"${i ? ' hidden' : ''}><p>${a}</p></div></div>`).join('')}</div></section>`;
 
@@ -149,22 +153,36 @@ ${live ? convCard(t) : `<form id="form" class="e-form" autocomplete="off" novali
 <div class="yd-wrap a-grid"><article class="a-main">
 ${toc}${article}
 ${faqBlock(faq)}</article>${sidebar(t0, root)}</div>
+${uniWidget(root)}
 ${degreeBand(root)}`;
   return page({ root, title: `${name} | YourDegree`, desc: strip(t.lead) + ' Free, with the formula and worked examples.', body, tool: cfg, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) } });
 }
 
 const by = k => tools.find(t => t.slug === k), catArt = art;
+const emiEg = compute['education-loan-emi-calculator']({ p: 500000, r: 10.5, n: 60, m: 0 });
+const go = (s, l) => `<a href="tool/${s}/">${l}</a>`;
+const hubFaq = [
+  ['Are these calculators free?', `Yes. All ${tools.length} are free, and you don’t need to sign up to see an answer.`],
+  ['How do I convert my CGPA to a percentage?', `Many Indian universities multiply the CGPA by 9.5, so 8.2 becomes 77.9%. Yours may use a different rule, so check your marksheet first. The ${go('cgpa-to-percentage-calculator', 'CGPA calculator')} covers the common ones.`],
+  ['CGPA, SGPA or GPA: which calculator do I need?', `Use ${go('sgpa-to-percentage-calculator', 'SGPA')} for one semester and ${go('cgpa-to-percentage-calculator', 'CGPA')} for all semesters so far. Use ${go('gpa-to-percentage-calculator', 'GPA')} if your marks are on a different scale, such as 4 or 5 points.`],
+  ['Will a university accept the result?', 'Use it for planning and for filling forms. If your university has its own conversion rule or certificate, that is the one to submit.'],
+  ['How much is the EMI on a ₹5 lakh education loan?', `At 10.5% interest over 5 years, about ${emiEg.big} a month. That is an example rate, so put your bank’s own offer into the ${go('education-loan-emi-calculator', 'loan EMI calculator')}.`],
+  ['Can the CUET PG predictor tell me if I’ll get in?', `No. It compares your score with past cut-offs that you enter, and this year’s may move. Use the ${go('cuet-pg-college-predictor', 'predictor')} to build a balanced list of colleges.`],
+  ['Do you save the numbers I type?', 'No. The calculators work inside your browser, so your marks, salary and loan figures are not sent to us.'],
+  ['I have my numbers. How do I choose a degree?', `Compare fees, approvals and duration first. If you’re still unsure, <a href="${url}contact/" data-lead-open aria-haspopup="dialog">talk to a counsellor</a>. It’s free.`]
+];
 const hub = `
 <section class="h-hero h-hero--hub"><div class="yd-wrap">${heroTop(`<a href="${url}">Home</a><span>/</span><span aria-current="page">Calculators</span>`, 'Do the maths. <em>Then decide.</em>', `${tools.length} free calculators for marks, fees and everyday conversions. No sign-up.`)}
 <div class="b-search"><label for="q"><b>Find a calculator</b><input id="q" type="search" autocomplete="off" placeholder="Try CGPA, EMI or cm to feet"></label><span aria-hidden="true">${ico('search')}</span></div></div></section>
 <section class="b-pop"><div class="yd-wrap"><h2 class="yd-hd">Start with these</h2><ul>${popular.map(([s, l, c]) => `<li><a href="tool/${s}/" style="background:${c}"><span><b>${short(by(s)).replace('Online ', '')}</b><small>${l}</small><i>Open ${ico('arrow')}</i></span>${img3(voice(by(s)).art, '')}</a></li>`).join('')}</ul></div></section>
 <p class="c-none" id="none" role="status" hidden></p>
 <div class="b-cats"><div class="yd-wrap">${cats.map(([k, n]) => `<section class="c-cat" id="${k}"><div class="b-cat">${img3(catArt[k], '')}<h2>${n}</h2></div><ul>${tools.filter(t => t.cat === k).map(t => `<li data-s="${esc((t.name + ' ' + t.short + ' ' + (t.A ? t.A.concat(t.B).join(' ') : t.kind === 'fx' ? 'indian rupees us dollars currency exchange' : '')).toLowerCase())}"><a href="tool/${t.slug}/"><b>${short(t)}</b><small>${t.short}</small>${ico('arrow')}</a></li>`).join('')}</ul></section>`).join('')}</div></div>
+<div class="yd-wrap b-faq">${faqBlock(hubFaq)}</div>
 <div class="yd-wrap l-hub">${leadInline('')}</div>
 ${degreeBand('')}`;
 
 fs.rmSync('tool', { recursive: true, force: true });
 for (const t of tools) { fs.mkdirSync('tool/' + t.slug, { recursive: true }); fs.writeFileSync(`tool/${t.slug}/index.html`, toolPage(t)); }
 fs.mkdirSync('tool/cuet-pg-score'); fs.writeFileSync('tool/cuet-pg-score/index.html', '<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../cuet-pg-college-predictor/"><a href="../cuet-pg-college-predictor/">This page has moved</a>');
-fs.writeFileSync('index.html', page({ root: '', title: 'Free Calculators for Students | YourDegree', desc: `${tools.length} free calculators for marks, fees, loans and unit conversions.`, body: hub }));
+fs.writeFileSync('index.html', page({ root: '', title: 'Free Calculators for Students | YourDegree', desc: `${tools.length} free calculators for marks, fees, loans and unit conversions.`, body: hub, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: hubFaq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) } }));
 fs.writeFileSync('.nojekyll', ''); console.log('built', tools.length, 'tools + hub');

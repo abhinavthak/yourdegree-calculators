@@ -160,3 +160,12 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;
 .l-pop{position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:26px 28px 24px;border:0;border-radius:24px;background:#fff;box-shadow:0 30px 80px rgba(1,16,47,.35)}.l-pop:not([open]){display:none}.l-pop::backdrop{background:rgba(1,16,47,.6)}.l-lock{overflow:hidden}
 .l-pop .l-form{grid-template-columns:1fr;gap:12px}.l-pop .l-go{padding-top:4px}.l-pop .c-in{height:48px}.l-pop .c-in select{line-height:45px}.l-pop .l-head{margin-bottom:16px;padding-right:36px}.l-x{position:absolute;top:14px;right:14px}
 @media (max-width:759px){.l-card{margin:40px 0;padding:22px 18px 20px}.l-form{grid-template-columns:1fr;gap:14px}.l-go{padding-top:4px}.l-head img{width:54px;height:54px}.l-head h2{font-size:22px}.l-pop{padding:20px 18px}}
+
+/* top universities widget: small changes to the homepage styles */
+.yd-uni__card{min-height:0}.yd-uni .yd-uni__copy{gap:8px}.yd-uni .yd-uni__sub{font-size:16px;color:var(--soft)}.yd-uni .yd-uni__track{margin-top:28px}.yd-uni__banner{height:230px}.yd-uni__stats{font-size:14.5px}.yd-uni .yd-uni__pager{margin-top:26px}.yd-pager__btn{width:36px;height:36px}.yd-pager__btn .yd-ico{width:16px;height:16px}.yd-pager__pill{font-size:13px;height:24px;line-height:24px;min-width:40px}
+.yd-uni+.b-deg{background:#fff}
+@media (max-width:759px){.yd-uni{padding-block:40px}.yd-uni__banner{height:200px}.yd-uni__name{font-size:18px}.yd-uni__stats{font-size:14px}}
+/* questions on the list page: heading left, answers right, like the categories */
+.b-faq{margin-bottom:64px}.b-faq .a-sec{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px 40px}
+@media (max-width:899px){.b-faq .a-sec{grid-template-columns:1fr}}
+@media (max-width:759px){.b-faq{margin-bottom:48px}}

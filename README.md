@@ -23,3 +23,7 @@ Long-form text (unit explanations, uses, mistakes, worked examples) lives in `sr
 ## Lead form
 
 One form (`leadForm` in `build.mjs`), used as an inline card on every page and as a popup opened by anything with `data-lead-open`. It is **not connected**: nothing is sent or stored. To connect it, listen for the `yd:lead` event on `document` (`event.detail` has the fields, `page` and `place`) and remove the `.l-demo` line.
+
+## Top universities widget
+
+Copied from the yourdegree.com homepage (2026-12-30). Data in `src/universities.mjs`, pictures in `assets/img/uni/`, styles at the end of `assets/site.css`. It is a snapshot: update the data file when the homepage changes.

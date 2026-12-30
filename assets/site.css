@@ -519,3 +519,53 @@ input[type="search"]{}
 }
 @media only screen and (max-width: 479px){
 }
+
+/* top universities widget, from the homepage */
+.yd-pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; }
+.yd-pager__btn { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--yd-white); background: rgb(42, 45, 50); border: 0px; cursor: pointer; }
+.yd-pager__btn[disabled] { background: rgb(196, 196, 196); cursor: default; }
+.yd-pager__btn .yd-ico { width: 13px; height: 13px; stroke-width: 2.2; }
+.yd-pager__pill { min-width: 32px; height: 20px; border-radius: 10px; background: var(--yd-navy); color: var(--yd-white); font-size: 11px; font-weight: 500; line-height: 20px; text-align: center; margin-left: 12px; }
+.yd-pager__dash { width: 14px; height: 6px; border-radius: 3px; background: rgb(216, 216, 216); }
+.yd-pager__dash--on { background: rgb(154, 160, 171); }
+.yd-pager__dash:last-of-type, .yd-pager__pill--alone { margin-right: 12px; }
+.yd-track { display: grid; grid-auto-flow: column; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.yd-track::-webkit-scrollbar { display: none; }
+.yd-track > * { scroll-snap-align: start; }
+.yd-uni { background: var(--yd-uni-bg,#f2f2f2); padding-block: 48px; }
+.yd-uni__copy { display: grid; gap: 16px; text-align: center; }
+.yd-uni .yd-hd, .yd-uni .yd-uni__name { font-family: var(--yd-font-display); font-weight: 400; font-synthesis: none; }
+.yd-uni .yd-hd { margin: 0px; color: var(--yd-uni-heading,#000); font-size: 32px; line-height: 1.2; letter-spacing: 0.015em; }
+.yd-uni__sub { margin: 0px; font-size: 14px; line-height: 1.43; color: var(--yd-uni-sub,#3f3f3f); }
+.yd-uni__track { margin: 48px 0px 0px; padding: 0px; list-style: none; grid-auto-columns: calc(33.3333% - 16px); column-gap: 24px; }
+.yd-uni__item { display: flex; }
+.yd-uni__card { position: relative; display: flex; flex-direction: column; gap: 20px; width: 100%; height: 100%; min-height: 420px; padding: 4px; box-sizing: border-box; overflow: hidden; border: 1px solid var(--yd-uni-card-border,#ddd); border-radius: 24px; background: var(--yd-uni-card-bg,#fff); color: inherit; text-decoration: none; transition: box-shadow 0.2s; }
+.yd-uni__card:hover { box-shadow: rgba(26, 32, 44, 0.08) 0px 6px 20px; }
+.yd-uni__banner { position: relative; flex: 0 0 auto; height: 268px; overflow: hidden; border-radius: 20px 20px 10px 10px; background: rgb(233, 234, 236); }
+.yd-home .yd-uni__banner img, .yd-uni__banner img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.yd-uni__badge { position: absolute; left: 6px; top: 6px; padding: 6px 10px; border-radius: 9999px; background: var(--yd-uni-badge-bg,hsla(0,0%,100%,.9)); color: var(--yd-uni-badge-text,#1a1d21); font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0.2px; white-space: nowrap; box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 4px, rgba(0, 0, 0, 0.04) 0px 2px 3px; }
+.yd-uni__body { position: relative; display: grid; justify-items: center; gap: 8px; padding: 16px 12px 20px; text-align: center; }
+.yd-uni__logo { position: absolute; left: 50%; top: -60px; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 4px, rgba(0, 0, 0, 0.04) 0px 2px 3px, rgba(0, 0, 0, 0.02) 0px 0px 0px 1px; }
+.yd-home .yd-uni__logo img, .yd-uni__logo img { display: block; height: 40px; width: auto; max-width: 185px; object-fit: contain; }
+.yd-uni__name { font-size: 20px; line-height: 1.3; letter-spacing: 0.01em; color: var(--yd-uni-name,#000); }
+.yd-uni__location { font-size: 16px; line-height: 1.5; letter-spacing: 0.01em; color: var(--yd-uni-location,#6a6a6a); }
+.yd-uni__location b { font-weight: 700; letter-spacing: 0px; }
+.yd-uni__stats { font-size: 14px; line-height: 1.43; color: var(--yd-uni-stats,#6a6a6a); }
+.yd-uni__pager { margin-top: 40px; }
+@media (max-width: 1100px){.yd-uni__track { grid-auto-columns: calc(50% - 12px); }
+}
+@media (max-width: 759px){.yd-uni { padding-block: 24px; }
+.yd-uni .yd-hd { font-size: 26px; letter-spacing: 0.01em; }
+.yd-uni { --yd-uni-card: min(340px,calc(100vw - 72px)); }
+.yd-uni__track { margin: 24px calc(-1 * var(--yd-gut)) 0; padding-inline: calc((100vw - var(--yd-uni-card)) / 2); grid-auto-columns: var(--yd-uni-card); column-gap: 16px; }
+.yd-uni__track > * { scroll-snap-align: center; }
+.yd-uni__card { min-height: 0px; gap: 16px; }
+.yd-uni__banner { height: 220px; }
+.yd-uni__body { gap: 4px; padding: 12px 10px; }
+.yd-uni__logo { top: -42px; padding: 6px 10px; border-radius: 10px; }
+.yd-home .yd-uni__logo img, .yd-uni__logo img { height: 30px; }
+.yd-uni__name { font-size: 16px; }
+.yd-uni__location { font-size: 14px; line-height: 1.43; letter-spacing: 0px; }
+.yd-uni__stats { font-size: 12px; font-weight: 500; }
+.yd-uni__pager { margin-top: 24px; }
+}

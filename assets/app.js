@@ -32,6 +32,16 @@
   $$('.yd-foot__btn').forEach(b => b.addEventListener('click', () => { const o = b.closest('.yd-foot__col').classList.toggle('yd-foot__col--open'); b.setAttribute('aria-expanded', o); }));
   $$('.yd-faqs__q').forEach(b => b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); document.getElementById(b.getAttribute('aria-controls')).hidden = !o; }));
 
+  /* ---------------- top universities carousel ---------------- */
+  $$('[data-uni]').forEach(s => {
+    const tr = $('.yd-track', s), [prev, next] = $$('.yd-pager__btn', s), pill = $('.yd-pager__pill', s), items = [...tr.children];
+    const step = () => items[1].offsetLeft - items[0].offsetLeft, per = () => Math.max(1, Math.round(tr.clientWidth / step()));
+    const at = () => { const n = Math.ceil(items.length / per()), end = tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 4; return [end ? n - 1 : Math.min(n - 1, Math.round(tr.scrollLeft / step() / per())), n]; };
+    const show = () => { const [i, n] = at(), t = `${i + 1}/${n}`; if (pill.textContent !== t) pill.textContent = t; prev.disabled = !i; next.disabled = i === n - 1; };
+    const move = d => tr.scrollTo({ left: (at()[0] + d) * per() * step(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1)); tr.addEventListener('scroll', show, { passive: true }); addEventListener('resize', show); show();
+  });
+
   /* ---------------- lead form (inline card + popup) ----------------
      Nothing is sent yet. To connect a CRM, listen for the `yd:lead` event on document: event.detail has the fields, page and place. */
   const pop = $('#lead');
